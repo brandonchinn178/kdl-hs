@@ -405,7 +405,7 @@ remainingNodesWith' =
 -- | A helper to decode the first argument of the first node with the given name.
 -- A utility for nodes that are acting like a key-value store.
 --
--- > KDL.argAt "my-node" === KDL.node "my-node" KDL.arg
+-- > KDL.argAt "my-node" === KDL.nodeWith "my-node" KDL.arg
 --
 -- === __Example__
 --
@@ -446,7 +446,7 @@ argAtWith' name typeAnns decoder = nodeWith name $ argWith' typeAnns decoder
 -- | A helper to decode all the arguments of the first node with the given name.
 -- A utility for nodes that are acting like a key-value store with a list of values.
 --
--- > KDL.argsAt "my-node" === KDL.node "my-node" $ KDL.many KDL.arg
+-- > KDL.argsAt "my-node" === KDL.nodeWith "my-node" (KDL.many KDL.arg)
 --
 -- This is different from @many (argAt "foo")@, as that would find multiple nodes
 -- named @"foo"@ and get the first arg from each.
