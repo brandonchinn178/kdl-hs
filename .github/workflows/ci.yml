@@ -20,7 +20,7 @@ jobs:
           - '9.12'
           - '9.14'
         include:
-          - ghc_version: '9.8.1'
+          - ghc_version: '9.8.2'
             oldest: true
 
     name: build_and_test (${{ matrix.ghc_version }})
@@ -61,7 +61,11 @@ jobs:
       -
         if: ${{ matrix.oldest }}
         name: Use oldest dependencies
-        run: cabal configure --enable-append --prefer-oldest
+        run: |
+          cabal configure --enable-append --prefer-oldest
+          # --prefer-oldest is best-effort and doesn't guarantee finding the oldest
+          # In this case, old versions of recover-rtti don't work with unordered-containers 0.2.21
+          cabal configure --enable-append --constraint 'unordered-containers < 0.2.21'
       -
         name: Get build plan
         run: cabal build --dry-run
