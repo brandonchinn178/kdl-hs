@@ -1,6 +1,5 @@
 defaults {
     files {
-        - "!test/KDL/Decoder/SharedSpec/Template.hs"
         - !*.snap.md
     }
 }
@@ -13,10 +12,12 @@ hook hooky {
     files *
 }
 
-hook fourmolu {
-    command "tools/fourmolu" {
-        check_args -m check
-        fix_args -m inplace
+hook tilia {
+    command "tools/tilia" {
+        check_args check
+        fix_args inplace
+        // https://github.com/mrkkrp/tilia/issues/621
+        pass_files none
     }
     files *.hs
 }
