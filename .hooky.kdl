@@ -1,7 +1,8 @@
 defaults {
-    files \
-        "!test/KDL/Decoder/SharedSpec/Template.hs" \
-        !*.snap.md
+    files {
+        - "!test/KDL/Decoder/SharedSpec/Template.hs"
+        - !*.snap.md
+    }
 }
 
 hook hooky {
