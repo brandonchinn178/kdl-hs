@@ -1,30 +1,31 @@
 {-# LANGUAGE OverloadedRecordDot #-}
 {-# LANGUAGE TypeFamilies #-}
 
-module KDL.Decoder.Internal.Decoder (
-  -- * Decoder
-  Decoder,
+module KDL.Decoder.Internal.Decoder
+  ( -- * Decoder
+    Decoder
 
-  -- * DecodeArrow
-  DecodeArrow (..),
-  liftDecodeM,
-  withDecoder,
-  fail,
-  debug,
+    -- * DecodeArrow
+  , DecodeArrow (..)
+  , liftDecodeM
+  , withDecoder
+  , fail
+  , debug
 
-  -- * DecodeStateM
-  DecodeStateM,
-  runDecodeStateM,
+    -- * DecodeStateM
+  , DecodeStateM
+  , runDecodeStateM
 
-  -- * DecodeState
-  HasDecodeHistory (..),
-  DecodeHistory (..),
-  DecodeState (..),
-) where
+    -- * DecodeState
+  , HasDecodeHistory (..)
+  , DecodeHistory (..)
+  , DecodeState (..)
+  )
+where
 
-import Control.Applicative (
-  Alternative (..),
- )
+import Control.Applicative
+  ( Alternative (..)
+  )
 import Control.Arrow (Arrow (..), ArrowChoice (..), (>>>))
 import Control.Category (Category)
 import Control.Category qualified
@@ -38,15 +39,16 @@ import Data.Set (Set)
 import Data.Set qualified as Set
 import Data.Text (Text)
 import Debug.Trace (traceM)
-import KDL.Decoder.Internal.DecodeM
-import KDL.Decoder.Schema (
-  Schema (..),
-  SchemaOf,
-  schemaAlt,
-  schemaJoin,
- )
-import KDL.Types (Identifier, Node, NodeList, Value)
 import Prelude hiding (any, fail, null)
+
+import KDL.Decoder.Internal.DecodeM
+import KDL.Decoder.Schema
+  ( Schema (..)
+  , SchemaOf
+  , schemaAlt
+  , schemaJoin
+  )
+import KDL.Types (Identifier, Node, NodeList, Value)
 
 class HasDecodeHistory o where
   data DecodeHistory o
@@ -82,7 +84,7 @@ instance HasDecodeHistory Value where
 data DecodeState o = DecodeState
   { object :: !o
   , history :: DecodeHistory o
-  -- ^ Not strict, since this only matters for reporting errors
+    -- ^ Not strict, since this only matters for reporting errors
   }
 
 type DecodeStateM o a = StateT (DecodeState o) DecodeM a
@@ -114,20 +116,24 @@ data DecodeArrow o a b = DecodeArrow
 instance Category (DecodeArrow o) where
   id = liftDecodeM pure
   DecodeArrow sch2 bc . DecodeArrow sch1 ab = DecodeArrow (sch1 `schemaJoin` sch2) $ ab >=> bc
+
 instance Arrow (DecodeArrow o) where
   arr f = liftDecodeM (pure . f)
   DecodeArrow sch1 bc *** DecodeArrow sch2 bc' =
     DecodeArrow (sch1 `schemaJoin` sch2) $ \(b, b') -> (,) <$> bc b <*> bc' b'
+
 instance ArrowChoice (DecodeArrow o) where
   DecodeArrow sch1 bc +++ DecodeArrow sch2 bc' =
     DecodeArrow (sch1 `schemaAlt` sch2) $ either (fmap Left . bc) (fmap Right . bc')
 
 instance Functor (DecodeArrow o a) where
   fmap f (DecodeArrow schema run) = DecodeArrow schema $ (fmap f . run)
+
 instance Applicative (DecodeArrow o a) where
   pure = arr . const
   DecodeArrow sch1 kf <*> DecodeArrow sch2 kx =
     DecodeArrow (sch1 `schemaJoin` sch2) $ \a -> kf a <*> kx a
+
 instance Alternative (DecodeArrow o a) where
   -- Can't use StateT's Alternative instance: https://hub.darcs.net/ross/transformers/issue/78
   empty = DecodeArrow (SchemaOr []) $ \_ -> Trans.lift empty
@@ -199,7 +205,7 @@ fail = DecodeArrow (SchemaOr []) (Trans.lift . failM)
 --   KDL.debug -< ()    -- Node{entries = []}
 --   returnA -< (x, y)
 -- @
-debug :: forall o a. (Show o) => DecodeArrow o a ()
+debug :: forall o a. Show o => DecodeArrow o a ()
 debug =
   DecodeArrow (SchemaAnd []) $ \_ -> do
     o <- StateT.gets (.object)

@@ -3,9 +3,10 @@
 
 module KDL.RenderSpec (spec) where
 
-import KDL qualified
 import Skeletest
 import Skeletest.Predicate qualified as P
+
+import KDL qualified
 
 spec :: Spec
 spec = do

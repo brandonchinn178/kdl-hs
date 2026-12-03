@@ -3,21 +3,23 @@
 {-|
 See "KDL" for more information.
 -}
-module KDL.Decoder.Monad (
-  -- * Monad-specific definitions
-  fail,
+module KDL.Decoder.Monad
+  ( -- * Monad-specific definitions
+    fail
 
-  -- * Re-exports from "KDL.Decoder.Arrow"
-  module KDL.Decoder.Arrow,
-) where
+    -- * Re-exports from "KDL.Decoder.Arrow"
+  , module KDL.Decoder.Arrow
+  )
+where
 
 import Control.Arrow (arr, (>>>))
 import Data.Text (Text)
-import KDL.Decoder.Arrow hiding (
-  fail,
- )
-import KDL.Decoder.Arrow qualified as Arrow
 import Prelude hiding (any, fail, null)
+
+import KDL.Decoder.Arrow hiding
+  ( fail
+  )
+import KDL.Decoder.Arrow qualified as Arrow
 
 -- | Same as 'KDL.Decoder.Arrow.fail', except a more ergonomic signature
 -- for use in do-notation.

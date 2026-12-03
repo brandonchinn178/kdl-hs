@@ -1,24 +1,25 @@
 {-# LANGUAGE DuplicateRecordFields #-}
 {-# LANGUAGE LambdaCase #-}
+{-# LANGUAGE NoFieldSelectors #-}
 {-# LANGUAGE OverloadedRecordDot #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
-{-# LANGUAGE NoFieldSelectors #-}
 
-module KDL.Decoder.Internal.DecodeM (
-  -- * Decoding errors
-  module KDL.Decoder.Internal.Error,
+module KDL.Decoder.Internal.DecodeM
+  ( -- * Decoding errors
+    module KDL.Decoder.Internal.Error
 
-  -- * DecodeM monad
-  DecodeM (..),
-  DecodeHints,
-  runDecodeM,
-  decodeThrow,
-  failM,
-  mapErrors,
-  addContext,
-  discardHints,
-) where
+    -- * DecodeM monad
+  , DecodeM (..)
+  , DecodeHints
+  , runDecodeM
+  , decodeThrow
+  , failM
+  , mapErrors
+  , addContext
+  , discardHints
+  )
+where
 
 import Control.Applicative (Alternative (..))
 import Data.Bifunctor (first)
@@ -26,10 +27,11 @@ import Data.Default (def)
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.List.NonEmpty qualified as NonEmpty
 import Data.Text (Text)
+import Prelude hiding (span)
+
 import KDL.Decoder.Internal.Error
 import KDL.Decoder.Internal.Error qualified as Error
 import KDL.Types (Span)
-import Prelude hiding (span)
 
 -- | The monad that returns either a 'DecodeError' or a result of type @a@.
 data DecodeM a
@@ -50,6 +52,7 @@ instance Functor DecodeM where
   fmap f = \case
     DecodeM_Found a es -> DecodeM_Found (f a) es
     DecodeM_Fail es -> DecodeM_Fail es
+
 instance Applicative DecodeM where
   pure x = DecodeM_Found x mempty
   l <*> r =
@@ -58,6 +61,7 @@ instance Applicative DecodeM where
       (DecodeM_Found _ es1, DecodeM_Fail es2) -> DecodeM_Fail (mergeHintsL es1 es2)
       (DecodeM_Fail es1, DecodeM_Found _ es2) -> DecodeM_Fail (mergeHintsR es1 es2)
       (DecodeM_Fail es1, DecodeM_Fail es2) -> DecodeM_Fail (mergeErrors es1 es2)
+
 instance Monad DecodeM where
   (>>) = (*>)
   m >>= k =
@@ -67,6 +71,7 @@ instance Monad DecodeM where
         case k a of
           DecodeM_Found b es2 -> DecodeM_Found b (es1 <> es2)
           DecodeM_Fail es2 -> DecodeM_Fail (mergeHintsL es1 es2)
+
 instance Alternative DecodeM where
   empty = failM "<empty>"
   l <|> r =
@@ -94,8 +99,8 @@ mergeErrors es1 es2 =
     LT -> es2
     EQ -> es1 <> es2
     GT -> es1
- where
-  key = length . (.path) . fst . NonEmpty.head
+  where
+    key = length . (.path) . fst . NonEmpty.head
 
 mergeHintsL ::
   DecodeHints ->
@@ -132,13 +137,13 @@ addContext :: Span -> ContextItem -> DecodeM a -> DecodeM a
 addContext span ctxItem = mapErrorContext $ \ctx ->
   ctx
     { path = ctxItem : ctx.path
-    , -- Span should only be attached to the nearest context; i.e. the first
+      -- Span should only be attached to the nearest context; i.e. the first
       -- addContext that runs
-      span = ctx.span <|> span'
+    , span = ctx.span <|> span'
     }
- where
-  -- Ignore span if it's empty
-  span' = if span == def then Nothing else Just span
+  where
+    -- Ignore span if it's empty
+    span' = if span == def then Nothing else Just span
 
 -- | Discard hints after validating that an error context is successful.
 discardHints :: DecodeM a -> DecodeM a

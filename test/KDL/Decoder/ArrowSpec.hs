@@ -9,9 +9,10 @@ import Data.Int (Int64)
 import Data.Proxy (Proxy (..))
 import Data.Text (Text)
 import Data.Typeable (typeRep)
+import Skeletest
+
 import KDL.Arrow qualified as KDL
 import KDL.Decoder.SharedSpec.Arrow
-import Skeletest
 
 spec :: Spec
 spec = do

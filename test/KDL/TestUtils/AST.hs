@@ -1,19 +1,22 @@
 {-# LANGUAGE RecordWildCards #-}
 
-module KDL.TestUtils.AST (
-  scrubFormat,
-) where
+module KDL.TestUtils.AST
+  ( scrubFormat
+  )
+where
 
 import KDL.Types
 
 class ScrubFormat a where
   scrubFormat :: a -> a
+
 instance ScrubFormat NodeList where
   scrubFormat NodeList{..} =
     NodeList
       { nodes = map scrubFormat nodes
       , ext = def
       }
+
 instance ScrubFormat Node where
   scrubFormat Node{..} =
     Node
@@ -23,6 +26,7 @@ instance ScrubFormat Node where
       , children = scrubFormat <$> children
       , ext = def
       }
+
 instance ScrubFormat Entry where
   scrubFormat Entry{..} =
     Entry
@@ -30,6 +34,7 @@ instance ScrubFormat Entry where
       , value = scrubFormat value
       , ext = def
       }
+
 instance ScrubFormat Value where
   scrubFormat Value{..} =
     Value
@@ -37,12 +42,14 @@ instance ScrubFormat Value where
       , data_ = data_
       , ext = def
       }
+
 instance ScrubFormat Ann where
   scrubFormat Ann{..} =
     Ann
       { identifier = scrubFormat identifier
       , ext = def
       }
+
 instance ScrubFormat Identifier where
   scrubFormat Identifier{..} =
     Identifier

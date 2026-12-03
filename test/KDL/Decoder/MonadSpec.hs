@@ -1,7 +1,8 @@
 module KDL.Decoder.MonadSpec (spec) where
 
-import KDL.Decoder.SharedSpec.Monad
 import Skeletest
+
+import KDL.Decoder.SharedSpec.Monad
 
 spec :: Spec
 spec = do
