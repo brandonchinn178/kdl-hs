@@ -67,6 +67,7 @@ jobs:
           # In this case, old versions of recover-rtti don't work with unordered-containers 0.2.21
           cabal configure --enable-append --constraint 'unordered-containers < 0.2.21'
       -
+        # Make sure to test against latest packages
         name: Get build plan
         run: cabal build --dry-run
       -
