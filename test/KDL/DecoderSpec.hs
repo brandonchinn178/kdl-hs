@@ -6,20 +6,21 @@ import Control.Monad (unless, when)
 import Data.Char (isAlpha)
 import Data.Text (Text)
 import Data.Text qualified as Text
-import KDL qualified
-import KDL.TestUtils.Error (decodeErrorMsg)
-import KDL.Types (Node)
 import Skeletest
 import Skeletest.Predicate qualified as P
 import System.FilePath ((</>))
 
+import KDL qualified
+import KDL.TestUtils.Error (decodeErrorMsg)
+import KDL.Types (Node)
+
 decodeErrorMsgSnapshot :: Maybe FilePath -> Predicate IO (Either KDL.DecodeError a)
 decodeErrorMsgSnapshot mfile = P.left (KDL.renderDecodeError P.>>> sanitize P.>>> P.matchesSnapshot)
- where
-  sanitize =
-    case mfile of
-      Nothing -> id
-      Just file -> Text.replace (Text.pack file) "test_config.kdl"
+  where
+    sanitize =
+      case mfile of
+        Nothing -> id
+        Just file -> Text.replace (Text.pack file) "test_config.kdl"
 
 spec :: Spec
 spec = do

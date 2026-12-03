@@ -64,10 +64,11 @@ instance KDL.DecodeNode Dep where
     pure Dep{..}
 @
 -}
-module KDL (
-  -- * Re-exports
-  module X,
-) where
+module KDL
+  ( -- * Re-exports
+    module X
+  )
+where
 
 import KDL.Decoder as X
 import KDL.Parser as X

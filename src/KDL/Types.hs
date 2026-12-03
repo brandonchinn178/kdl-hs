@@ -1,9 +1,9 @@
 {-# LANGUAGE DuplicateRecordFields #-}
 {-# LANGUAGE LambdaCase #-}
+{-# LANGUAGE NoFieldSelectors #-}
 {-# LANGUAGE OverloadedRecordDot #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
-{-# LANGUAGE NoFieldSelectors #-}
 
 {-|
 Defines the types that make up a KDL document.
@@ -12,63 +12,64 @@ This module enables @-XNoFieldSelectors@, so none of the fields create implicit
 selector functions. Instead, use @-XOverloadedRecordDot@,
 @-XNamedFieldPuns@/@-XRecordWildCards@, or explicitly pattern-match.
 -}
-module KDL.Types (
-  -- * Document
-  Document,
+module KDL.Types
+  ( -- * Document
+    Document
 
-  -- * NodeList
-  NodeList (..),
-  NodeListExtension (..),
-  NodeListFormat (..),
+    -- * NodeList
+  , NodeList (..)
+  , NodeListExtension (..)
+  , NodeListFormat (..)
 
-  -- ** Helpers
-  filterNodes,
-  lookupNode,
-  getArgAt,
-  getArgsAt,
-  getDashChildrenAt,
-  getDashNodesAt,
+    -- ** Helpers
+  , filterNodes
+  , lookupNode
+  , getArgAt
+  , getArgsAt
+  , getDashChildrenAt
+  , getDashNodesAt
 
-  -- * Node
-  Node (..),
-  NodeExtension (..),
-  NodeFormat (..),
+    -- * Node
+  , Node (..)
+  , NodeExtension (..)
+  , NodeFormat (..)
 
-  -- ** Helpers
-  getArgs,
-  getArg,
-  getProps,
-  getProp,
+    -- ** Helpers
+  , getArgs
+  , getArg
+  , getProps
+  , getProp
 
-  -- * Entry
-  Entry (..),
-  EntryExtension (..),
-  EntryFormat (..),
+    -- * Entry
+  , Entry (..)
+  , EntryExtension (..)
+  , EntryFormat (..)
 
-  -- * Value
-  Value (..),
-  ValueExtension (..),
-  ValueFormat (..),
-  ValueData (..),
+    -- * Value
+  , Value (..)
+  , ValueExtension (..)
+  , ValueFormat (..)
+  , ValueData (..)
 
-  -- * Ann
-  Ann (..),
-  AnnExtension (..),
-  AnnFormat (..),
+    -- * Ann
+  , Ann (..)
+  , AnnExtension (..)
+  , AnnFormat (..)
 
-  -- * Identifier
-  Identifier (..),
-  IdentifierExtension (..),
-  IdentifierFormat (..),
-  fromIdentifier,
-  toIdentifier,
+    -- * Identifier
+  , Identifier (..)
+  , IdentifierExtension (..)
+  , IdentifierFormat (..)
+  , fromIdentifier
+  , toIdentifier
 
-  -- * Span
-  Span (..),
+    -- * Span
+  , Span (..)
 
-  -- * Re-exports
-  def,
-) where
+    -- * Re-exports
+  , def
+  )
+where
 
 import Control.Monad ((<=<))
 import Data.Default (Default (..))
@@ -98,9 +99,9 @@ data NodeListExtension = NodeListExtension
 
 data NodeListFormat = NodeListFormat
   { leading :: Text
-  -- ^ Whitespace and comments preceding the first node.
+    -- ^ Whitespace and comments preceding the first node.
   , trailing :: Text
-  -- ^ Whitespace and comments following the last node.
+    -- ^ Whitespace and comments following the last node.
   }
   deriving (Show, Eq)
 
@@ -110,6 +111,7 @@ instance Default NodeListExtension where
       { format = def
       , span = def
       }
+
 instance Default NodeListFormat where
   def =
     NodeListFormat
@@ -215,13 +217,13 @@ data AnnExtension = AnnExtension
 
 data AnnFormat = AnnFormat
   { leading :: Text
-  -- ^ Whitespace and comments preceding the annotation itself.
+    -- ^ Whitespace and comments preceding the annotation itself.
   , beforeId :: Text
-  -- ^ Whitespace and comments between the opening `(` and the identifier.
+    -- ^ Whitespace and comments between the opening `(` and the identifier.
   , afterId :: Text
-  -- ^ Whitespace and comments between the identifier and the closing `)`.
+    -- ^ Whitespace and comments between the identifier and the closing `)`.
   , trailing :: Text
-  -- ^ Whitespace and comments following the annotation itself.
+    -- ^ Whitespace and comments following the annotation itself.
   }
   deriving (Show, Eq)
 
@@ -231,6 +233,7 @@ instance Default AnnExtension where
       { format = def
       , span = def
       }
+
 instance Default AnnFormat where
   def =
     AnnFormat
@@ -259,15 +262,15 @@ data NodeExtension = NodeExtension
 
 data NodeFormat = NodeFormat
   { leading :: Text
-  -- ^ Whitespace and comments preceding the node itself.
+    -- ^ Whitespace and comments preceding the node itself.
   , beforeChildren :: Text
-  -- ^ Whitespace and comments preceding the node's children block.
+    -- ^ Whitespace and comments preceding the node's children block.
   , beforeTerminator :: Text
-  -- ^ Whitespace and comments right before the node's terminator.
+    -- ^ Whitespace and comments right before the node's terminator.
   , terminator :: Text
-  -- ^ The terminator for the node.
+    -- ^ The terminator for the node.
   , trailing :: Text
-  -- ^ Whitespace and comments following the node, after the terminator.
+    -- ^ Whitespace and comments following the node, after the terminator.
   }
   deriving (Show, Eq)
 
@@ -277,6 +280,7 @@ instance Default NodeExtension where
       { format = def
       , span = def
       }
+
 instance Default NodeFormat where
   def =
     NodeFormat
@@ -314,7 +318,7 @@ getProp name = Map.lookup name . getProps
 
 data Entry = Entry
   { name :: Maybe Identifier
-  -- ^ The name of the entry, if it's a property, Nothing if it's a positional arg
+    -- ^ The name of the entry, if it's a property, Nothing if it's a positional arg
   , value :: Value
   , ext :: EntryExtension
   }
@@ -328,13 +332,13 @@ data EntryExtension = EntryExtension
 
 data EntryFormat = EntryFormat
   { leading :: Text
-  -- ^ Whitespace and comments preceding the entry itself.
+    -- ^ Whitespace and comments preceding the entry itself.
   , afterKey :: Text
-  -- ^ Whitespace and comments between an entry's key name and its equals sign.
+    -- ^ Whitespace and comments between an entry's key name and its equals sign.
   , afterEq :: Text
-  -- ^ Whitespace and comments between an entry's equals sign and its value.
+    -- ^ Whitespace and comments between an entry's equals sign and its value.
   , trailing :: Text
-  -- ^ Whitespace and comments following the entry itself.
+    -- ^ Whitespace and comments following the entry itself.
   }
   deriving (Show, Eq)
 
@@ -344,6 +348,7 @@ instance Default EntryExtension where
       { format = def
       , span = def
       }
+
 instance Default EntryFormat where
   def =
     EntryFormat
@@ -370,7 +375,7 @@ data ValueExtension = ValueExtension
 
 data ValueFormat = ValueFormat
   { repr :: Maybe Text
-  -- ^ The actual text representation of the value.
+    -- ^ The actual text representation of the value.
   }
   deriving (Show, Eq)
 
@@ -380,6 +385,7 @@ instance Default ValueExtension where
       { format = def
       , span = def
       }
+
 instance Default ValueFormat where
   def =
     ValueFormat
@@ -421,6 +427,7 @@ instance Default IdentifierExtension where
       { format = def
       , span = def
       }
+
 instance Default IdentifierFormat where
   def =
     IdentifierFormat
