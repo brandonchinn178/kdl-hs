@@ -10,10 +10,11 @@ import Data.Int (Int64)
 import Data.Proxy (Proxy (..))
 import Data.Text (Text)
 import Data.Typeable (typeRep)
+import Skeletest
+
 import KDL.Applicative qualified as KDL
 import KDL.Arrow ((>>>), (|||))
 import KDL.Arrow qualified
-import Skeletest
 
 spec :: Spec
 spec = do
@@ -21,12 +22,12 @@ spec = do
     it "gets the schema of a decoder" $ do
       let decoder = KDL.document $ KDL.do
             x <-
-              KDL.nodeWith "foo" $
-                fmap show . KDL.argWith $
-                  KDL.oneOf
-                    [ Left <$> KDL.valueDecoder @Bool
-                    , Right <$> KDL.valueDecoder @Text
-                    ]
+              KDL.nodeWith "foo"
+                $ fmap show . KDL.argWith
+                $ KDL.oneOf
+                  [ Left <$> KDL.valueDecoder @Bool
+                  , Right <$> KDL.valueDecoder @Text
+                  ]
 
             ys <- KDL.many $ KDL.nodeWith "bar" $ KDL.arg @String
 

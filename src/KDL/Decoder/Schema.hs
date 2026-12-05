@@ -3,27 +3,29 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE TypeFamilies #-}
 
-module KDL.Decoder.Schema (
-  SchemaOf,
-  Schema (..),
-  SchemaItem (..),
-  TypedNodeSchema (..),
-  TypedValueSchema (..),
-  schemaJoin,
-  schemaAlt,
+module KDL.Decoder.Schema
+  ( SchemaOf
+  , Schema (..)
+  , SchemaItem (..)
+  , TypedNodeSchema (..)
+  , TypedValueSchema (..)
+  , schemaJoin
+  , schemaAlt
 
-  -- * Fold over schema items
-  foldSchema,
-  getValueSchemaNames,
-) where
+    -- * Fold over schema items
+  , foldSchema
+  , getValueSchemaNames
+  )
+where
 
 import Data.Text (Text)
 import Data.Typeable (TypeRep)
-import KDL.Types (
-  Node,
-  NodeList,
-  Value,
- )
+
+import KDL.Types
+  ( Node
+  , NodeList
+  , Value
+  )
 
 type SchemaOf o = Schema (SchemaItem o)
 
@@ -92,13 +94,13 @@ schemaAlt = curry $ \case
 
 foldSchema :: (SchemaItem a -> b) -> SchemaOf a -> [b]
 foldSchema f = go
- where
-  go = \case
-    SchemaOne valSchema -> [f valSchema]
-    SchemaSome s -> go s
-    SchemaAnd ss -> concatMap go ss
-    SchemaOr ss -> concatMap go ss
-    SchemaUnknown -> []
+  where
+    go = \case
+      SchemaOne valSchema -> [f valSchema]
+      SchemaSome s -> go s
+      SchemaAnd ss -> concatMap go ss
+      SchemaOr ss -> concatMap go ss
+      SchemaUnknown -> []
 
 getValueSchemaNames :: SchemaOf Value -> [Text]
 getValueSchemaNames = foldSchema $ \case

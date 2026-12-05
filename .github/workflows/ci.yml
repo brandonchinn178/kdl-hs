@@ -67,6 +67,7 @@ jobs:
           # In this case, old versions of recover-rtti don't work with unordered-containers 0.2.21
           cabal configure --enable-append --constraint 'unordered-containers < 0.2.21'
       -
+        # Make sure to test against latest packages
         name: Get build plan
         run: cabal build --dry-run
       -
@@ -108,6 +109,14 @@ jobs:
         run: >
           curl -fsSL https://github.com/facebook/dotslash/releases/latest/download/dotslash-ubuntu-22.04.$(uname -m).tar.gz
           | tar xzf - -C /usr/local/bin/
+      -
+        # https://github.com/mrkkrp/tilia/issues/622
+        name: Install Cabal for Tilia
+        uses: haskell-actions/setup@v2
+      -
+        # https://github.com/mrkkrp/tilia/issues/622
+        name: Set up Cabal for Tilia
+        run: cabal build :all --only-download --enable-tests --enable-benchmarks
       -
         name: Run hooky
         run: hooky run --all --format=verbose

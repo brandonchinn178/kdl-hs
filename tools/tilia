@@ -1,0 +1,42 @@
+#!/usr/bin/env dotslash
+{
+  "name": "tilia-0.2.0.1",
+  "platforms": {
+    "macos-aarch64": {
+      "size": 35419259,
+      "hash": "sha256",
+      "digest": "696c652747ce7d01a2b6ee4c62df065815dd1d847c5b6ac4c9c048d08ad335fd",
+      "format": "tar.gz",
+      "path": "tilia",
+      "providers": [
+        {
+          "url": "https://github.com/mrkkrp/tilia/releases/download/v0.2.0.1/tilia-0.2.0.1-aarch64-darwin.tar.gz"
+        }
+      ]
+    },
+    "macos-x86_64": {
+      "size": 13643212,
+      "hash": "sha256",
+      "digest": "fdfc76239cfa6ea9747ddfa1686cf7123202ddd1d8d419e7d0ccaae2215806e1",
+      "format": "tar.gz",
+      "path": "tilia",
+      "providers": [
+        {
+          "url": "https://github.com/mrkkrp/tilia/releases/download/v0.2.0.1/tilia-0.2.0.1-x86_64-darwin.tar.gz"
+        }
+      ]
+    },
+    "linux-x86_64": {
+      "size": 11402018,
+      "hash": "sha256",
+      "digest": "308d4df63601820e0fc8cb6f01266322d76c3a04eda094eb5230579f9e025efe",
+      "format": "tar.gz",
+      "path": "tilia",
+      "providers": [
+        {
+          "url": "https://github.com/mrkkrp/tilia/releases/download/v0.2.0.1/tilia-0.2.0.1-x86_64-linux.tar.gz"
+        }
+      ]
+    }
+  }
+}
