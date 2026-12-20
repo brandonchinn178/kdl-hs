@@ -1,3 +1,7 @@
+## v1.2.2
+
+* Fix compilation for `containers-0.8.1`
+
 ## v1.2.1
 
 * Improve error messages to include the source line where the error occurred
