@@ -1,117 +1,118 @@
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE LambdaCase #-}
+{-# LANGUAGE NoFieldSelectors #-}
 {-# LANGUAGE OverloadedRecordDot #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE TypeFamilies #-}
-{-# LANGUAGE NoFieldSelectors #-}
 
 {-|
 Implement the v2 parser specified at: https://kdl.dev/spec/#name-full-grammar
 -}
-module KDL.Parser.Internal (
-  Parser,
-  ParseConfig (..),
-  runParser,
+module KDL.Parser.Internal
+  ( Parser
+  , ParseConfig (..)
+  , runParser
 
-  -- * (1) Compatibility
-  p_bom,
-  p_version,
+    -- * (1) Compatibility
+  , p_bom
+  , p_version
 
-  -- * (3.1) Document
-  p_document,
-  p_nodes,
-  p_line_space,
-  p_node_space,
+    -- * (3.1) Document
+  , p_document
+  , p_nodes
+  , p_line_space
+  , p_node_space
 
-  -- * (3.2) Node
-  p_node,
-  p_base_node,
-  p_node_prop_or_arg,
-  p_node_terminator,
+    -- * (3.2) Node
+  , p_node
+  , p_base_node
+  , p_node_prop_or_arg
+  , p_node_terminator
 
-  -- * (3.3) Line Continuation
-  p_escline,
+    -- * (3.3) Line Continuation
+  , p_escline
 
-  -- * (3.4) Property
-  p_prop,
+    -- * (3.4) Property
+  , p_prop
 
-  -- * (3.5) Argument
-  p_value'Entry,
+    -- * (3.5) Argument
+  , p_value'Entry
 
-  -- * (3.6) Children Block
-  p_node_children,
+    -- * (3.6) Children Block
+  , p_node_children
 
-  -- * (3.7) Value
-  p_value,
-  p_keyword,
+    -- * (3.7) Value
+  , p_value
+  , p_keyword
 
-  -- * (3.8) Type Annotation
-  p_type,
+    -- * (3.8) Type Annotation
+  , p_type
 
-  -- * (3.9) String
-  p_string'Identifier,
-  p_string,
+    -- * (3.9) String
+  , p_string'Identifier
+  , p_string
 
-  -- * (3.10) Identifier String
-  p_identifier_string,
-  isValidUnquotedString,
-  p_unambiguous_ident,
-  p_signed_ident,
-  disallowed_keyword_identifiers,
-  p_dotted_ident,
-  p_identifier_char,
+    -- * (3.10) Identifier String
+  , p_identifier_string
+  , isValidUnquotedString
+  , p_unambiguous_ident
+  , p_signed_ident
+  , disallowed_keyword_identifiers
+  , p_dotted_ident
+  , p_identifier_char
 
-  -- * (3.11) Quoted String
-  p_quoted_string,
-  p_single_line_string_body,
-  p_string_character,
-  p_hex_unicode,
-  p_ws_escape,
+    -- * (3.11) Quoted String
+  , p_quoted_string
+  , p_single_line_string_body
+  , p_string_character
+  , p_hex_unicode
+  , p_ws_escape
 
-  -- * (3.12) Multi-line String
-  p_multi_line_string_body,
+    -- * (3.12) Multi-line String
+  , p_multi_line_string_body
 
-  -- * (3.13) Raw String
-  p_raw_string,
-  p_raw_string_quotes,
-  p_single_line_raw_string_body,
-  p_single_line_raw_string_char,
-  p_multi_line_raw_string_body,
+    -- * (3.13) Raw String
+  , p_raw_string
+  , p_raw_string_quotes
+  , p_single_line_raw_string_body
+  , p_single_line_raw_string_char
+  , p_multi_line_raw_string_body
 
-  -- * (3.14) Number
-  p_number,
-  p_hex,
-  p_hex_digit,
-  p_octal,
-  p_binary,
-  p_decimal,
-  p_integer,
-  p_digits,
-  p_exponent,
-  p_sign,
-  p_keyword_number,
+    -- * (3.14) Number
+  , p_number
+  , p_hex
+  , p_hex_digit
+  , p_octal
+  , p_binary
+  , p_decimal
+  , p_integer
+  , p_digits
+  , p_exponent
+  , p_sign
+  , p_keyword_number
 
-  -- * (3.15) Boolean
-  p_boolean,
+    -- * (3.15) Boolean
+  , p_boolean
 
-  -- * (3.17) Whitespace
-  p_ws,
-  p_unicode_space,
-  p_single_line_comment,
-  p_multi_line_comment,
-  p_slashdash,
+    -- * (3.17) Whitespace
+  , p_ws
+  , p_unicode_space
+  , p_single_line_comment
+  , p_multi_line_comment
+  , p_slashdash
 
-  -- * (3.18) Newline
-  p_newline,
+    -- * (3.18) Newline
+  , p_newline
 
-  -- * (3.19) Disallowed Literal Code Points
-  is_disallowed_literal_code_points,
+    -- * (3.19) Disallowed Literal Code Points
+  , is_disallowed_literal_code_points
 
-  -- * Unicode
-  p_unicode,
-  is_unicode_scalar_value,
-) where
+    -- * Unicode
+  , p_unicode
+  , is_unicode_scalar_value
+  )
+where
 
 import Control.Monad (guard, void, (>=>))
 import Control.Monad.Trans.Class qualified as Trans
@@ -120,15 +121,15 @@ import Control.Monad.Trans.State.Strict (StateT, evalStateT)
 import Control.Monad.Trans.State.Strict qualified as State
 import Data.Bifunctor (bimap)
 import Data.Bits (toIntegralSized)
-import Data.Char (
-  chr,
-  digitToInt,
-  isDigit,
-  isHexDigit,
-  isOctDigit,
-  isSpace,
-  ord,
- )
+import Data.Char
+  ( chr
+  , digitToInt
+  , isDigit
+  , isHexDigit
+  , isOctDigit
+  , isSpace
+  , ord
+  )
 import Data.Default (Default (..))
 import Data.Either (isRight)
 import Data.Foldable (foldlM, traverse_)
@@ -142,29 +143,33 @@ import Data.Set qualified as Set
 import Data.Text (Text)
 import Data.Text qualified as Text
 import Data.Void (Void)
-import KDL.Types (
-  Ann (..),
-  AnnExtension (..),
-  AnnFormat (..),
-  Document,
-  Entry (..),
-  EntryExtension (..),
-  EntryFormat (..),
-  Identifier (..),
-  IdentifierExtension (..),
-  IdentifierFormat (..),
-  Node (..),
-  NodeExtension (..),
-  NodeFormat (..),
-  NodeList (..),
-  NodeListExtension (..),
-  NodeListFormat (..),
-  Span (..),
-  Value (..),
-  ValueData (..),
-  ValueExtension (..),
-  ValueFormat (..),
- )
+import Text.Megaparsec hiding (runParser)
+import Text.Megaparsec.Char
+import Prelude hiding (span)
+
+import KDL.Types
+  ( Ann (..)
+  , AnnExtension (..)
+  , AnnFormat (..)
+  , Document
+  , Entry (..)
+  , EntryExtension (..)
+  , EntryFormat (..)
+  , Identifier (..)
+  , IdentifierExtension (..)
+  , IdentifierFormat (..)
+  , Node (..)
+  , NodeExtension (..)
+  , NodeFormat (..)
+  , NodeList (..)
+  , NodeListExtension (..)
+  , NodeListFormat (..)
+  , Span (..)
+  , Value (..)
+  , ValueData (..)
+  , ValueExtension (..)
+  , ValueFormat (..)
+  )
 import KDL.Types qualified as AnnExtension (AnnExtension (..))
 import KDL.Types qualified as AnnFormat (AnnFormat (..))
 import KDL.Types qualified as EntryExtension (EntryExtension (..))
@@ -174,9 +179,6 @@ import KDL.Types qualified as NodeExtension (NodeExtension (..))
 import KDL.Types qualified as NodeFormat (NodeFormat (..))
 import KDL.Types qualified as NodeListExtension (NodeListExtension (..))
 import KDL.Types qualified as NodeListFormat (NodeListFormat (..))
-import Text.Megaparsec hiding (runParser)
-import Text.Megaparsec.Char
-import Prelude hiding (span)
 
 #if !MIN_VERSION_base(4,20,0)
 import Data.Foldable (foldl')
@@ -266,12 +268,12 @@ p_nodes = label "nodes" $ do
           , span
           }
   pure NodeList{..}
- where
-  manyWhile :: Parser (a, Bool) -> Parser [a]
-  manyWhile p =
-    optional p >>= \case
-      Nothing -> pure []
-      Just (a, continue) -> fmap (a :) . option [] $ if continue then manyWhile p else empty
+  where
+    manyWhile :: Parser (a, Bool) -> Parser [a]
+    manyWhile p =
+      optional p >>= \case
+        Nothing -> pure []
+        Just (a, continue) -> fmap (a :) . option [] $ if continue then manyWhile p else empty
 
 -- | ref: (3.1) + (3.17)
 -- // Whitespace where newlines are allowed.
@@ -320,13 +322,13 @@ p_node = label "node" $ do
                 }
             Nothing -> node
     pure (node', isJust mTerminator)
- where
-  setTerminator terminator format =
-    format
-      { NodeFormat.beforeTerminator = format.trailing
-      , NodeFormat.terminator = terminator
-      , NodeFormat.trailing = ""
-      }
+  where
+    setTerminator terminator format =
+      format
+        { NodeFormat.beforeTerminator = format.trailing
+        , NodeFormat.terminator = terminator
+        , NodeFormat.trailing = ""
+        }
 
 -- | ref: (3.2)
 -- base-node := slashdash? type? node-space* string
@@ -390,32 +392,32 @@ p_base_node = label "base node" $ do
             }
 
     pure Node{..}
- where
-  -- (node-space* (node-space | slashdash) node-prop-or-arg)*
-  p_entries = fmap concat . many . label "node prop or arg" $ do
-    -- make sure this is not the pre-children whitespace or post-node whitespace
-    -- so that we can commit to this being node-prop-or-arg whitespace
-    notFollowedBy $ do
-      _ <- many p_node_space
-      _ <- optional p_slashdash
-      choice
-        [ void (char '{')
-        , void (char '}')
-        , void p_node_terminator
-        ]
-    leading <- withSource_ $ many p_node_space
-    -- if there was no node-space, it _must_ be a slashdash
-    sdash <- (if Text.null leading then id else option NoSlashdash) p_slashdash
-    entry <- resolveSlashdash sdash p_node_prop_or_arg
-    pure [Left leading, entry]
+  where
+    -- (node-space* (node-space | slashdash) node-prop-or-arg)*
+    p_entries = fmap concat . many . label "node prop or arg" $ do
+      -- make sure this is not the pre-children whitespace or post-node whitespace
+      -- so that we can commit to this being node-prop-or-arg whitespace
+      notFollowedBy $ do
+        _ <- many p_node_space
+        _ <- optional p_slashdash
+        choice
+          [ void (char '{')
+          , void (char '}')
+          , void p_node_terminator
+          ]
+      leading <- withSource_ $ many p_node_space
+      -- if there was no node-space, it _must_ be a slashdash
+      sdash <- (if Text.null leading then id else option NoSlashdash) p_slashdash
+      entry <- resolveSlashdash sdash p_node_prop_or_arg
+      pure [Left leading, entry]
 
-  -- (node-space* slashdash node-children)*
-  p_slashdashed_children =
-    withSource_ . many . try $ do
-      _ <- many p_node_space
-      _ <- p_slashdash
-      _ <- p_node_children
-      pure ()
+    -- (node-space* slashdash node-children)*
+    p_slashdashed_children =
+      withSource_ . many . try $ do
+        _ <- many p_node_space
+        _ <- p_slashdash
+        _ <- p_node_children
+        pure ()
 
 -- | ref: (3.2)
 -- node-prop-or-arg := prop | value
@@ -647,14 +649,15 @@ p_dotted_ident = do
 --     - disallowed-literal-code-points
 p_identifier_char :: Parser Char
 p_identifier_char = do
-  satisfy $ \c -> Text.singleton c `Set.notMember` invalid && (not . is_disallowed_literal_code_points) c
- where
-  invalid =
-    Set.unions
-      [ Set.map Text.singleton chars_unicode_space
-      , chars_newline
-      , Set.map Text.singleton $ Set.fromList "\\/(){};[]\"#="
-      ]
+  satisfy $ \c ->
+    Text.singleton c `Set.notMember` invalid && (not . is_disallowed_literal_code_points) c
+  where
+    invalid =
+      Set.unions
+        [ Set.map Text.singleton chars_unicode_space
+        , chars_newline
+        , Set.map Text.singleton $ Set.fromList "\\/(){};[]\"#="
+        ]
 
 {----- (3.11) Quoted String -----}
 
@@ -746,13 +749,13 @@ p_ws_escape = label "escaped Whitespace" $ do
 p_multi_line_string_body :: Parser end -> Parser MultilineChars
 p_multi_line_string_body end = label "quoted multiline string body" $ do
   manyTill (withSource validChar) (try . lookAhead $ end)
- where
-  validChar = do
-    choice
-      [ string "\"\"" <* notFollowedBy (char '"')
-      , string "\"" <* notFollowedBy (char '"')
-      , p_string_character Nothing
-      ]
+  where
+    validChar = do
+      choice
+        [ string "\"\"" <* notFollowedBy (char '"')
+        , string "\"" <* notFollowedBy (char '"')
+        , p_string_character Nothing
+        ]
 
 -- | Characters in a multiline string.
 --
@@ -767,6 +770,7 @@ p_multi_line_string_body end = label "quoted multiline string body" $ do
 type MultilineChars = [(Text, Text)]
 
 type MultilineProcessorM a = StateT MultilineProcessorState Parser a
+
 data MultilineProcessorState = MultilineProcessorState
   { wsPrefix :: Text
   , lineStartOffset :: Int
@@ -799,57 +803,57 @@ parseMultilineString parseBody parseEndSpace = do
               }
       body' <- flip evalStateT state $ mapLinesM processLine body
       pure $ foldMap fst body'
- where
-  processLine = rmPrefix . collapseWsOnlyLines
+  where
+    processLine = rmPrefix . collapseWsOnlyLines
 
-  collapseWsOnlyLines line =
-    let srcs = foldMap snd line
-     in if Text.all isSpace srcs
-          then [("", srcs)]
-          else line
+    collapseWsOnlyLines line =
+      let srcs = foldMap snd line
+       in if Text.all isSpace srcs
+            then [("", srcs)]
+            else line
 
-  rmPrefix line0 = do
-    let go pre = \case
-          -- Consumed the full prefix, return the final line
-          line | Text.null pre -> pure line
-          -- The prefix starts with the source text; consume and continue matching the rest of the prefix
-          (_, src) : rest | Just pre' <- Text.stripPrefix src pre -> go pre' rest
-          -- Prefix did not match, return the initial line unchanged
-          _ -> do
-            offset <- State.gets (.lineStartOffset)
-            parseError . FancyError offset . Set.singleton $
-              ErrorFail "Line does not have the correct indentation"
-    pre0 <- State.gets (.wsPrefix)
-    -- If the line is completely empty (e.g. after collapseWsOnlyLines),
-    -- there's no prefix to strip.
-    if all (Text.null . fst) line0
-      then pure line0
-      else go pre0 line0
+    rmPrefix line0 = do
+      let go pre = \case
+            -- Consumed the full prefix, return the final line
+            line | Text.null pre -> pure line
+            -- The prefix starts with the source text; consume and continue matching the rest of the prefix
+            (_, src) : rest | Just pre' <- Text.stripPrefix src pre -> go pre' rest
+            -- Prefix did not match, return the initial line unchanged
+            _ -> do
+              offset <- State.gets (.lineStartOffset)
+              parseError . FancyError offset . Set.singleton $
+                ErrorFail "Line does not have the correct indentation"
+      pre0 <- State.gets (.wsPrefix)
+      -- If the line is completely empty (e.g. after collapseWsOnlyLines),
+      -- there's no prefix to strip.
+      if all (Text.null . fst) line0
+        then pure line0
+        else go pre0 line0
 
-  mapLinesM ::
-    (MultilineChars -> MultilineProcessorM MultilineChars) ->
-    MultilineChars ->
-    MultilineProcessorM MultilineChars
-  mapLinesM f =
-    let resolveLine (buf, acc) = (acc <>) . Seq.fromList <$> f (Seq.toList buf)
-        go (buf, acc) (c, src)
-          -- If we're at a newline, `buf` contains the chars before the newline.
-          -- Apply the function and reset the buffer. The newline should be added
-          -- directly to the accumulator, since the newline isn't part of the line.
-          -- Per (3.12.1), newline characters are normalized to LF.
-          | c `Set.member` chars_newline = do
-              acc' <- resolveLine (buf, acc)
-              State.modify $ \s ->
-                let lineLen = sum . fmap Text.length $ fmap snd buf Seq.|> src
-                 in s{lineStartOffset = s.lineStartOffset + lineLen}
-              pure (Seq.empty, acc' Seq.|> ("\n", src))
-          -- Otherwise, append to the buffer and continue
-          | otherwise = do
-              pure (buf Seq.|> (c, src), acc)
-     in foldlM go (Seq.empty, Seq.empty)
-          -- Resolve line one last time to apply the function on the last line
-          >=> resolveLine
-          >=> (pure . Seq.toList)
+    mapLinesM ::
+      (MultilineChars -> MultilineProcessorM MultilineChars) ->
+      MultilineChars ->
+      MultilineProcessorM MultilineChars
+    mapLinesM f =
+      let resolveLine (buf, acc) = (acc <>) . Seq.fromList <$> f (Seq.toList buf)
+          go (buf, acc) (c, src)
+            -- If we're at a newline, `buf` contains the chars before the newline.
+            -- Apply the function and reset the buffer. The newline should be added
+            -- directly to the accumulator, since the newline isn't part of the line.
+            -- Per (3.12.1), newline characters are normalized to LF.
+            | c `Set.member` chars_newline = do
+                acc' <- resolveLine (buf, acc)
+                State.modify $ \s ->
+                  let lineLen = sum . fmap Text.length $ fmap snd buf Seq.|> src
+                   in s{lineStartOffset = s.lineStartOffset + lineLen}
+                pure (Seq.empty, acc' Seq.|> ("\n", src))
+            -- Otherwise, append to the buffer and continue
+            | otherwise = do
+                pure (buf Seq.|> (c, src), acc)
+       in foldlM go (Seq.empty, Seq.empty)
+            -- Resolve line one last time to apply the function on the last line
+            >=> resolveLine
+            >=> (pure . Seq.toList)
 
 {----- (3.13) Raw String -----}
 
@@ -913,12 +917,12 @@ p_single_line_raw_string_char = label "raw string character" $ do
 p_multi_line_raw_string_body :: Parser end -> Parser MultilineChars
 p_multi_line_raw_string_body end = label "raw string multiline body" $ do
   manyTill validChar (try . lookAhead $ end)
- where
-  validChar = do
-    c <- p_unicode
-    guard $ not $ is_disallowed_literal_code_points c
-    let s = Text.singleton c
-    pure (s, s)
+  where
+    validChar = do
+      c <- p_unicode
+      guard $ not $ is_disallowed_literal_code_points c
+      let s = Text.singleton c
+      pure (s, s)
 
 {----- (3.14) Number -----}
 
@@ -954,8 +958,8 @@ p_octal = label "octal" $ parseNumWith "0o" 8 isOctDigit
 -- binary := sign? '0b' ('0' | '1') ('0' | '1' | '_')*
 p_binary :: Parser Scientific
 p_binary = label "binary" $ parseNumWith "0b" 2 isBinDigit
- where
-  isBinDigit c = c == '0' || c == '1'
+  where
+    isBinDigit c = c == '0' || c == '1'
 
 parseNumWith :: Text -> Integer -> (Char -> Bool) -> Parser Scientific
 parseNumWith prefix base isValid = do
@@ -989,8 +993,8 @@ p_digits base isValid = do
       ]
   let digits = map toInteger (d : ds)
   pure (undigits base digits, length digits)
- where
-  p_digit = digitToInt <$> satisfy isValid
+  where
+    p_digit = digitToInt <$> satisfy isValid
 
 -- | ref: (3.14)
 -- exponent := ('e' | 'E') sign? integer
@@ -1009,12 +1013,12 @@ p_sign :: Parser Char
 p_sign = label "sign" $ do
   oneOf ['-', '+']
 
-parseSigned :: (Num a) => Parser (a -> a)
+parseSigned :: Num a => Parser (a -> a)
 parseSigned = toSign <$> optional p_sign
- where
-  toSign = \case
-    Just '-' -> negate
-    _ -> id
+  where
+    toSign = \case
+      Just '-' -> negate
+      _ -> id
 
 -- | ref: (3.14.1)
 -- keyword-number := '#inf' | '#-inf' | '#nan'
@@ -1169,14 +1173,14 @@ is_disallowed_literal_code_points c =
         ]
     , c == '\x007F' -- U+007F (the Delete control character).
     , (not . is_unicode_scalar_value . ord) c -- Any codepoint that is not a Unicode Scalar Value (U+D800-DFFF).
-    , -- U+200E-200F, U+202A-202E, and U+2066-2069, the unicode "direction control" characters
-      or
+      -- U+200E-200F, U+202A-202E, and U+2066-2069, the unicode "direction control" characters
+    , or
         [ '\x200E' <= c && c <= '\x200F'
         , '\x202A' <= c && c <= '\x202E'
         , '\x2066' <= c && c <= '\x2069'
         ]
-    , -- U+FEFF, aka Zero-width Non-breaking Space (ZWNBSP)/Byte Order Mark (BOM), except as the first code point in a document.
-      c == '\xFEFF'
+      -- U+FEFF, aka Zero-width Non-breaking Space (ZWNBSP)/Byte Order Mark (BOM), except as the first code point in a document.
+    , c == '\xFEFF'
     ]
 
 {----- Unicode -----}
@@ -1239,28 +1243,28 @@ finishSpan (SpanStart mStart) =
               startCol
               (unPos end.sourceLine, unPos end.sourceColumn)
       pure Span{..}
- where
-  -- end.sourceColumn is off by 1, since the parser has already incremented
-  -- past the parsed element. So we need to simply subtract 1. However, if
-  -- end.sourceColumn == 1, it's at the start of a new line, and we need to
-  -- calculate the last column of the previous line.
-  getEnd startState endState startCol (endLine, endCol) =
-    if endCol > 1
-      then (endLine, endCol - 1)
-      else
-        let len = endState.stateOffset - startState.stateOffset
-            source = Text.take len startState.stateInput
-            endCol' = case NonEmpty.nonEmpty $ Text.lines source of
-              -- source was empty, i.e. len == 0, so endCol := startCol
-              Nothing -> startCol
-              -- there were no newlines other than the last newline, so we're
-              -- offset from startCol
-              Just (line NonEmpty.:| []) -> startCol + Text.length line - 1
-              -- source had multiple newlines, endCol is simply the length of the last line
-              Just sourceLines -> Text.length $ NonEmpty.last sourceLines
-         in (endLine - 1, endCol')
+  where
+    -- end.sourceColumn is off by 1, since the parser has already incremented
+    -- past the parsed element. So we need to simply subtract 1. However, if
+    -- end.sourceColumn == 1, it's at the start of a new line, and we need to
+    -- calculate the last column of the previous line.
+    getEnd startState endState startCol (endLine, endCol) =
+      if endCol > 1
+        then (endLine, endCol - 1)
+        else
+          let len = endState.stateOffset - startState.stateOffset
+              source = Text.take len startState.stateInput
+              endCol' = case NonEmpty.nonEmpty $ Text.lines source of
+                -- source was empty, i.e. len == 0, so endCol := startCol
+                Nothing -> startCol
+                -- there were no newlines other than the last newline, so we're
+                -- offset from startCol
+                Just (line NonEmpty.:| []) -> startCol + Text.length line - 1
+                -- source had multiple newlines, endCol is simply the length of the last line
+                Just sourceLines -> Text.length $ NonEmpty.last sourceLines
+           in (endLine - 1, endCol')
 
-repeat0 :: (Monoid a) => Parser a -> Parser a
+repeat0 :: Monoid a => Parser a -> Parser a
 repeat0 = fmap mconcat . many
 
 quotes1 :: Text
@@ -1272,62 +1276,70 @@ quotes3 = "\"\"\""
 -- | Return a list whose length is in the range [lo, hi], inclusive.
 countBetween :: Int -> Int -> Parser a -> Parser [a]
 countBetween lo hi m = go 0
- where
-  go n
-    | n < lo = (:) <$> m <*> go (n + 1)
-    | n < hi = ((:) <$> m <*> go (n + 1)) <|> pure []
-    | otherwise = pure []
+  where
+    go n
+      | n < lo = (:) <$> m <*> go (n + 1)
+      | n < hi = ((:) <$> m <*> go (n + 1)) <|> pure []
+      | otherwise = pure []
 
 p_eof :: Parser Text
 p_eof = hidden $ "" <$ eof
 
-undigits :: (Num a) => a -> [a] -> a
+undigits :: Num a => a -> [a] -> a
 undigits base = foldl' (\acc x -> acc * base + x) 0
 
 -- | Group all 'Left' values and put it in the leading whitespace of the next
 -- element. Return any leftover whitespace (i.e. the list ends with 'Left'
 -- values).
-mergeLeadingWS :: (HasWsFormat a) => Text -> [Either Text a] -> ([a], Text)
+mergeLeadingWS :: HasWsFormat a => Text -> [Either Text a] -> ([a], Text)
 mergeLeadingWS initialLeading =
   bimap Seq.toList toText . foldl' go (Seq.empty, Seq.singleton initialLeading)
- where
-  toText = Text.concat . Seq.toList
-  go (nodes, buf) = \case
-    Left t -> (nodes, buf Seq.|> t)
-    Right node -> (nodes Seq.|> prependLeading (toText buf) node, Seq.empty)
+  where
+    toText = Text.concat . Seq.toList
+    go (nodes, buf) = \case
+      Left t -> (nodes, buf Seq.|> t)
+      Right node -> (nodes Seq.|> prependLeading (toText buf) node, Seq.empty)
 
 class HasFormat a where
   type KdlFormat a
   mapFormat :: (KdlFormat a -> KdlFormat a) -> a -> a
+
 instance HasFormat NodeList where
   type KdlFormat NodeList = NodeListFormat
   mapFormat f NodeList{..} = NodeList{ext = ext{NodeListExtension.format = f <$> ext.format}, ..}
+
 instance HasFormat Node where
   type KdlFormat Node = NodeFormat
   mapFormat f Node{..} = Node{ext = ext{NodeExtension.format = f <$> ext.format}, ..}
+
 instance HasFormat Ann where
   type KdlFormat Ann = AnnFormat
   mapFormat f Ann{..} = Ann{ext = ext{AnnExtension.format = f <$> ext.format}, ..}
+
 instance HasFormat Entry where
   type KdlFormat Entry = EntryFormat
   mapFormat f Entry{..} = Entry{ext = ext{EntryExtension.format = f <$> ext.format}, ..}
 
-class (HasFormat a) => HasWsFormat a where
+class HasFormat a => HasWsFormat a where
   mapLeading :: (Text -> Text) -> a -> a
   mapTrailing :: (Text -> Text) -> a -> a
   prependLeading :: Text -> a -> a
   prependLeading s = mapLeading (s <>)
   appendTrailing :: Text -> a -> a
   appendTrailing s = mapTrailing (<> s)
+
 instance HasWsFormat NodeList where
   mapLeading f = mapFormat $ \format -> format{NodeListFormat.leading = f format.leading}
   mapTrailing f = mapFormat $ \format -> format{NodeListFormat.trailing = f format.trailing}
+
 instance HasWsFormat Node where
   mapLeading f = mapFormat $ \format -> format{NodeFormat.leading = f format.leading}
   mapTrailing f = mapFormat $ \format -> format{NodeFormat.trailing = f format.trailing}
+
 instance HasWsFormat Ann where
   mapLeading f = mapFormat $ \format -> format{AnnFormat.leading = f format.leading}
   mapTrailing f = mapFormat $ \format -> format{AnnFormat.trailing = f format.trailing}
+
 instance HasWsFormat Entry where
   mapLeading f = mapFormat $ \format -> format{EntryFormat.leading = f format.leading}
   mapTrailing f = mapFormat $ \format -> format{EntryFormat.trailing = f format.trailing}

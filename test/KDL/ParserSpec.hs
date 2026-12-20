@@ -6,7 +6,6 @@ module KDL.ParserSpec (spec) where
 import Control.Monad (forM_)
 import Data.Maybe (isJust)
 import Data.Text.IO qualified as Text
-import KDL qualified
 import Skeletest
 import Skeletest.Predicate qualified as P
 import System.Directory (doesFileExist, findExecutable, listDirectory)
@@ -14,6 +13,8 @@ import System.FilePath (takeExtension, (</>))
 import System.IO.Temp (withSystemTempDirectory)
 import System.IO.Unsafe (unsafePerformIO)
 import System.Process (callProcess)
+
+import KDL qualified
 
 spec :: Spec
 spec = do
@@ -48,7 +49,9 @@ spec = do
 
   (if runKdlTest then id else skip "cannot run kdl-test") . describe "kdl-test examples" $ do
     it "decodes correctly" $ do
-      decoder <- findExecutable "kdl-hs-test-decoder" >>= maybe (error "Could not find kdl-hs-test-decoder") pure
+      decoder <-
+        findExecutable "kdl-hs-test-decoder"
+          >>= maybe (error "Could not find kdl-hs-test-decoder") pure
       callProcess "tools/kdl-test" ["run", "--decoder", decoder]
 
     it "roundtrips successfully" $ do

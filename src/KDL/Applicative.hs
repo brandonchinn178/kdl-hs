@@ -50,25 +50,27 @@ decoder = KDL.do
     KDL.Arrow.fail
 @
 -}
-module KDL.Applicative (
-  -- * QualifiedDo
-  Prelude.fmap,
-  Prelude.pure,
-  Prelude.return,
-  (Prelude.<*>),
-  (Prelude.>>),
-  (>>=),
+module KDL.Applicative
+  ( -- * QualifiedDo
+    Prelude.fmap
+  , Prelude.pure
+  , Prelude.return
+  , (Prelude.<*>)
+  , (Prelude.>>)
+  , (>>=)
 
-  -- * Re-exports
-  module X,
-) where
+    -- * Re-exports
+  , module X
+  )
+where
 
 import GHC.TypeError qualified as GHC
+import Prelude hiding ((>>=))
+
 import KDL.Decoder as X
 import KDL.Parser as X
 import KDL.Render as X
 import KDL.Types as X
-import Prelude hiding ((>>=))
 
 class NoBind a where
   -- | Gives a compile-time error if used.
@@ -77,5 +79,6 @@ class NoBind a where
   -- ApplicativeDo enabled.
   -- https://gitlab.haskell.org/ghc/ghc/-/issues/26723
   (>>=) :: a
-instance (GHC.Unsatisfiable (GHC.Text ">>= is not allowed in a KDL.do block")) => NoBind a where
+
+instance GHC.Unsatisfiable (GHC.Text ">>= is not allowed in a KDL.do block") => NoBind a where
   (>>=) = GHC.unsatisfiable

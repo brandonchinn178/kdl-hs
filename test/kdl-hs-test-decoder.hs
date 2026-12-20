@@ -10,9 +10,10 @@ import Data.Map qualified as Map
 import Data.Scientific qualified as Scientific
 import Data.Text qualified as Text
 import Data.Text.IO qualified as Text
-import KDL qualified
 import System.Exit (exitFailure)
 import System.IO (stderr)
+
+import KDL qualified
 
 main :: IO ()
 main = do
@@ -37,15 +38,15 @@ encodeNode node =
     , "props" .= Map.fromList props
     , "children" .= maybe (Aeson.Array mempty) encodeNodeList node.children
     ]
- where
-  (args, props) =
-    partitionEithers
-      [ case entry.name of
-          Nothing -> Left val
-          Just name -> Right (name.value, val)
-      | entry <- node.entries
-      , let val = encodeEntry entry
-      ]
+  where
+    (args, props) =
+      partitionEithers
+        [ case entry.name of
+            Nothing -> Left val
+            Just name -> Right (name.value, val)
+        | entry <- node.entries
+        , let val = encodeEntry entry
+        ]
 
 encodeEntry :: KDL.Entry -> Aeson.Value
 encodeEntry entry =
@@ -63,9 +64,9 @@ encodeValueData = \case
   KDL.NegInf -> val "number" "-inf"
   KDL.NaN -> val "number" "nan"
   KDL.Null -> Aeson.object ["type" .= Text.pack "null"]
- where
-  val :: String -> String -> Aeson.Value
-  val ty v = Aeson.object ["type" .= ty, "value" .= v]
+  where
+    val :: String -> String -> Aeson.Value
+    val ty v = Aeson.object ["type" .= ty, "value" .= v]
 
 encodeAnn :: KDL.Ann -> Aeson.Value
 encodeAnn = encodeIdentifier . (.identifier)

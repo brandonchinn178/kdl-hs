@@ -1,0 +1,54 @@
+#!/usr/bin/env dotslash
+{
+  "name": "tilia-0.3.1.0",
+  "platforms": {
+    "macos-aarch64": {
+      "size": 41169904,
+      "hash": "sha256",
+      "digest": "2f5632a213084d061a46186fe3b40a581b4bccc14a6a967d18c44eac3a3e5b03",
+      "format": "tar.gz",
+      "path": "tilia",
+      "providers": [
+        {
+          "url": "https://github.com/mrkkrp/tilia/releases/download/v0.3.1.0/tilia-0.3.1.0-aarch64-darwin.tar.gz"
+        }
+      ]
+    },
+    "macos-x86_64": {
+      "size": 14973067,
+      "hash": "sha256",
+      "digest": "c402aac4c90db5c61bcb44973e52412d14113d25516638a36971175d82bceac6",
+      "format": "tar.gz",
+      "path": "tilia",
+      "providers": [
+        {
+          "url": "https://github.com/mrkkrp/tilia/releases/download/v0.3.1.0/tilia-0.3.1.0-x86_64-darwin.tar.gz"
+        }
+      ]
+    },
+    "linux-x86_64": {
+      "size": 12291653,
+      "hash": "sha256",
+      "digest": "0723fc8206d0e1a6698390fcc1414076c84d38015e6ad957ce35d00d2b9aa3f1",
+      "format": "tar.gz",
+      "path": "tilia",
+      "providers": [
+        {
+          "url": "https://github.com/mrkkrp/tilia/releases/download/v0.3.1.0/tilia-0.3.1.0-x86_64-linux.tar.gz"
+        }
+      ]
+    },
+    "windows-x86_64": {
+      "size": 24687421,
+      "hash": "sha256",
+      "digest": "2498f188e3cedd8afad67d08d4eb0eb06fb2b573154c38340f38507ee04f0cba",
+      "format": "zip",
+      "path": "tilia.exe",
+      "providers": [
+        {
+          "url": "https://github.com/mrkkrp/tilia/releases/download/v0.3.1.0/tilia-0.3.1.0-x86_64-windows.zip"
+        }
+      ]
+    }
+  }
+}
